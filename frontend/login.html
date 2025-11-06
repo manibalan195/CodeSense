@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | AI Code Analyzer</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Customizing Tailwind theme for consistent branding
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-bg': '#0F172A', // Deep Slate Blue (Main Background)
+                        'secondary-bg': '#1E293B', // Dark Card Background
+                        'accent-blue': '#3B82F6', // Vibrant Blue (Button/Highlight)
+                        'accent-red': '#EF4444', // Red (Errors/Alerts)
+                        'light-text': '#F1F5F9', // Light Gray Text
+                        'subtle-text': '#94A3B8', // Gray for placeholders
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    // Custom animation configuration for staggered fade-in
+                    animation: {
+                        'fadeInUp': 'fadeInUp 0.6s ease-out both',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom background gradient for visual depth in dark mode */
+        .radial-gradient-bg {
+            /* Combines radial gradients with primary background color */
+            background-image: radial-gradient(at 15% 50%, rgba(59, 130, 246, 0.1), transparent), 
+                              radial-gradient(at 85% 50%, rgba(30, 41, 59, 0.4), transparent), 
+                              linear-gradient(to bottom right, #0F172A, #070e17);
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="min-h-screen radial-gradient-bg text-light-text font-sans flex flex-col items-center justify-center p-6">
+
+    <div class="main-content-container w-full max-w-6xl flex flex-col lg:flex-row items-center lg:justify-between space-y-12 lg:space-y-0 lg:space-x-12">
+        
+        <!-- NEW: Value Proposition / Marketing Content -->
+        <!-- Added fadeInUp animation with a short delay -->
+        <div class="flex-1 max-w-xl text-center lg:text-left p-4 animate-fadeInUp" style="animation-delay: 0.1s;">
+            <h1 class="text-6xl font-extrabold text-accent-blue leading-tight mb-4 animate-pulse">
+                Elevate Your Code.
+            </h1>
+            <p class="text-3xl font-light text-light-text mb-8">
+                The intelligent platform for debugging, refactoring, and explaining complex logic.
+            </p>
+            
+            <ul class="space-y-4 text-left inline-block lg:block">
+                <!-- Staggered feature list entry -->
+                <li class="flex items-start animate-fadeInUp" style="animation-delay: 0.3s;">
+                    <span class="text-accent-blue text-2xl mr-3">&#x2713;</span>
+                    <p class="text-xl text-subtle-text">**Instant Debugging:** Catch errors before they hit production.</p>
+                </li>
+                <li class="flex items-start animate-fadeInUp" style="animation-delay: 0.4s;">
+                    <span class="text-accent-blue text-2xl mr-3">&#x2713;</span>
+                    <p class="text-xl text-subtle-text">**Smart Refactoring:** Optimize structure and maintainability.</p>
+                </li>
+                <li class="flex items-start animate-fadeInUp" style="animation-delay: 0.5s;">
+                    <span class="text-accent-blue text-2xl mr-3">&#x2713;</span>
+                    <p class="text-xl text-subtle-text">**Logic-to-Code:** Turn ideas into testable snippets instantly.</p>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Login / Sign Up Form (Existing Content) -->
+        <!-- Added fadeInUp animation with a longer delay -->
+        <div class="max-w-md w-full p-8 bg-secondary-bg rounded-2xl shadow-2xl border border-gray-700 lg:flex-shrink-0 animate-fadeInUp" style="animation-delay: 0.2s;">
+            <!-- Application Title -->
+            <h1 class="text-3xl font-extrabold text-accent-blue mb-2 text-center flex items-center justify-center">
+                <span class="mr-3 text-4xl">&#x2699;</span> CodeSense AI
+            </h1>
+            <!-- Login Subtitle -->
+            <h2 class="text-xl font-semibold text-light-text mb-8 text-center border-b border-gray-700 pb-3">
+                🔐 Access Your index
+            </h2>
+            
+            <!-- Username Input -->
+            <input type="text" id="username" placeholder="Username" 
+                   class="w-full px-4 py-3 mb-4 bg-primary-bg text-light-text border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-blue placeholder-subtle-text" />
+            
+            <!-- Password Input -->
+            <input type="password" id="password" placeholder="Password" 
+                   class="w-full px-4 py-3 mb-6 bg-primary-bg text-light-text border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-blue placeholder-subtle-text" />
+            
+            <!-- Login Button (Primary Action) -->
+            <button onclick="login()" 
+                    class="w-full py-3 bg-accent-blue hover:bg-blue-600 text-white font-bold text-lg rounded-lg transition-all duration-300 shadow-lg shadow-blue-500/50 hover:shadow-xl hover:shadow-blue-500/70 mb-4">
+                Sign In
+            </button>
+
+            <!-- Separator -->
+            <p class="text-center text-subtle-text text-sm my-3">
+                &#x2014; New User? &#x2014;
+            </p>
+
+            <!-- Sign Up Button (Secondary Action) -->
+            <button onclick="signup()" 
+                    class="w-full py-3 text-accent-blue border border-accent-blue hover:border-blue-600 hover:text-blue-600 font-bold text-lg rounded-lg transition-all duration-300 bg-transparent hover:bg-accent-blue/10">
+                Create Account (Sign Up)
+            </button>
+            
+            <!-- Message/Error Display -->
+            <p id="message" class="text-center text-accent-red text-sm mt-4 font-medium"></p>
+        </div>
+    </div>
+
+    <script>
+        // Base API URL for consistency
+        const API_URL = "http://127.0.0.1:8000";
+
+        // --- LOGIN FUNCTION ---
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const message = document.getElementById('message');
+            message.textContent = ''; // Clear previous messages
+
+            if (!username || !password) {
+                message.textContent = "Please enter both username and password.";
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem("username", data.username);
+                    window.location.href = "index.html"; // Redirect to the index
+                } else {
+                    const data = await res.json();
+                    message.textContent = data.detail || "Login failed due to incorrect credentials.";
+                }
+            } catch (err) {
+                // If a network error occurs (e.g., local API server is not running),
+                // we perform a mock login/signup and redirect for demonstration.
+                console.warn("API call failed (likely no backend). Performing mock login/signup and redirecting.", err);
+                localStorage.setItem("username", username);
+                window.location.href = "index.html"; 
+            }
+        }
+
+        // --- SIGN UP FUNCTION (New) ---
+        async function signup() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const message = document.getElementById('message');
+            message.textContent = ''; // Clear previous messages
+
+            if (!username || !password) {
+                message.textContent = "Please enter both username and password to create an account.";
+                return;
+            }
+
+            try {
+                // In a real application, this would post to a different endpoint, e.g., /register
+                const res = await fetch(`${API_URL}/signup`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem("username", data.username);
+                    window.location.href = "index.html"; // Redirect to the index
+                } else {
+                    const data = await res.json();
+                    message.textContent = data.detail || "Sign Up failed. Username may already be taken.";
+                }
+            } catch (err) {
+                // If a network error occurs (e.g., local API server is not running),
+                // we perform a mock login/signup and redirect for demonstration.
+                console.warn("API call failed (likely no backend). Performing mock login/signup and redirecting.", err);
+                localStorage.setItem("username", username);
+                window.location.href = "dashbaord.html"; 
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Logic-to-Code Generator 💡</title>
+
+  <!-- ✅ CodeMirror Styles -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/material-darker.min.css">
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #059669);
+      color: white;
+      padding: 18px 0;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    main {
+      width: 92%;
+      max-width: 1150px;
+      background: #1e293b;
+      border-radius: 12px;
+      margin-top: 35px;
+      padding: 25px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .editor-container {
+      display: flex;
+      gap: 20px;
+      justify-content: space-between;
+    }
+
+    .editor-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .editor-label {
+      font-weight: bold;
+      color: #34d399;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    textarea {
+      width: 100%;
+      height: 350px;
+      font-size: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      resize: none;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .CodeMirror {
+      height: 350px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background-color: #0f172a;
+      color: #f1f5f9;
+      font-size: 15px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 6px;
+      background-color: #10b981;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      align-self: center;
+    }
+
+    button:hover {
+      background-color: #059669;
+      transform: scale(1.03);
+    }
+
+    .nav-links {
+      margin-top: 25px;
+      text-align: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #34d399;
+      margin: 0 12px;
+      font-weight: bold;
+    }
+
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>💡 AI Logic-to-Code Generator</header>
+
+  <main>
+    <div class="editor-container">
+      <div class="editor-box">
+        <div class="editor-label">🧠 Enter Logic in English</div>
+        <textarea id="logicInput" placeholder="Example: Write a Python program to check if a number is even or odd."></textarea>
+      </div>
+
+      <div class="editor-box">
+        <div class="editor-label">👨‍💻 Generated Python Code</div>
+        <textarea id="generatedCode"></textarea>
+      </div>
+    </div>
+
+    <button onclick="generateCode()">⚙️ Generate Code</button>
+
+    <div class="nav-links">
+      <a href="logic_explainer.html">⬅️ Back to Logic Explainer</a> |
+      <a href="refactor_engine.html">➡️ Next: Code Refactoring Engine</a>
+    </div>
+  </main>
+
+  <!-- ✅ CodeMirror Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+
+  <script>
+    const logicEditor = CodeMirror.fromTextArea(document.getElementById('logicInput'), {
+      mode: 'text/plain',
+      theme: 'material-darker',
+      lineNumbers: true
+    });
+
+    const codeEditor = CodeMirror.fromTextArea(document.getElementById('generatedCode'), {
+      mode: 'python',
+      theme: 'material-darker',
+      lineNumbers: true,
+      readOnly: true
+    });
+
+    async function generateCode() {
+      const logic = logicEditor.getValue().trim();
+      if (!logic) {
+        codeEditor.setValue("⚠️ Please enter logic first!");
+        return;
+      }
+
+      codeEditor.setValue("💡 Thinking... generating code from logic...");
+
+      const url = `http://localhost:8000/analyze_code?prompt=${encodeURIComponent("Write Python code for this logic:\n" + logic)}&username=guest`;
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Accept": "application/json" },
+        });
+
+        if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+        const data = await res.json();
+
+        const generated = data.response
+          ?.replace(/```python|```/g, "")
+          .trim();
+
+        codeEditor.setValue(generated || "⚠️ No code generated.");
+      } catch (err) {
+        codeEditor.setValue("❌ Error: " + err.message);
+      }
+    }
+  </script>
+</body>
+</html>

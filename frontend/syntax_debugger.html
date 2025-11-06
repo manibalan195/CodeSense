@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Syntax Debugger 🧠</title>
+
+  <!-- ✅ CodeMirror Styles -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/material-darker.min.css">
+
+  <!-- ✅ Highlight.js for AI response -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      width: 100%;
+      background: #2563eb;
+      color: white;
+      padding: 18px 0;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+
+    main {
+      width: 92%;
+      max-width: 1100px;
+      background: #1e293b;
+      border-radius: 12px;
+      margin-top: 35px;
+      padding: 25px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .editor-container {
+      display: flex;
+      gap: 20px;
+      justify-content: space-between;
+    }
+
+    .editor-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .editor-label {
+      font-weight: bold;
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
+
+    .CodeMirror {
+      height: 350px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background-color: #0f172a;
+      color: #f1f5f9;
+      font-size: 15px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 6px;
+      background-color: #3b82f6;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      align-self: center;
+    }
+
+    button:hover {
+      background-color: #2563eb;
+      transform: scale(1.03);
+    }
+
+    /* 🔹 AI Response Styling */
+    .response-box {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f8fafc;
+      color: #1e293b;
+      border-radius: 10px;
+      border-left: 5px solid #3b82f6;
+      line-height: 1.7;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .response-box h3 {
+      margin-top: 20px;
+      color: #2563eb;
+      border-bottom: 2px solid #93c5fd;
+      padding-bottom: 5px;
+    }
+
+    .response-box ul {
+      margin-top: 10px;
+      padding-left: 20px;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    code {
+      font-family: Consolas, monospace;
+      color: #474747;
+    }
+
+    .error-highlight {
+      background-color: rgba(239, 68, 68, 0.4);
+      border-bottom: 2px solid #ef4444;
+    }
+
+    .nav-links {
+      margin-top: 25px;
+      text-align: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #60a5fa;
+      margin: 0 12px;
+      font-weight: bold;
+    }
+
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>🧠 AI Syntax Debugger</header>
+
+  <main>
+    <div class="editor-container">
+      <div class="editor-box">
+        <div class="editor-label">👨‍💻 Your Code</div>
+        <textarea id="userCode">print("Hello World"</textarea>
+      </div>
+
+      <div class="editor-box">
+        <div class="editor-label">✅ Corrected Code</div>
+        <textarea id="correctedCode" readonly></textarea>
+      </div>
+    </div>
+
+    <button onclick="analyzeSyntax()">🔍 Analyze Syntax</button>
+
+    <div class="response-box" id="responseBox">💬 AI analysis will appear here...</div>
+
+    <div class="nav-links">
+      <a href="dashboard.html">🏠 Back to Dashboard</a> |
+      <a href="logic_analyzer.html">➡️ Next: Logic Analyzer</a>
+    </div>
+  </main>
+
+  <!-- ✅ CodeMirror -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+
+  <!-- ✅ Highlight.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <script>
+    const userEditor = CodeMirror.fromTextArea(document.getElementById('userCode'), {
+      mode: 'python',
+      theme: 'material-darker',
+      lineNumbers: true,
+      autoCloseBrackets: true,
+      matchBrackets: true,
+      indentUnit: 4,
+    });
+
+    const correctedEditor = CodeMirror.fromTextArea(document.getElementById('correctedCode'), {
+      mode: 'python',
+      theme: 'material-darker',
+      lineNumbers: true,
+      readOnly: true,
+    });
+
+    async function analyzeSyntax() {
+      const code = userEditor.getValue().trim();
+      const responseBox = document.getElementById('responseBox');
+      correctedEditor.setValue(""); 
+      clearErrorHighlights();
+
+      if (!code) {
+        responseBox.innerHTML = "⚠️ Please enter your code first.";
+        return;
+      }
+
+      responseBox.innerHTML = "<i>⏳ Analyzing syntax...</i>";
+
+      const url = `http://localhost:8000/analyze_code?prompt=${encodeURIComponent("Find and fix syntax errors. Provide corrected code and explain clearly:\n" + code)}&username=guest`;
+
+      try {
+        const res = await fetch(url, { method: "POST", headers: { "Accept": "application/json" } });
+        if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+        const data = await res.json();
+
+        // 🧠 Extract corrected code and explanation
+        const correctedMatch = data.response.match(/```(?:python)?\n([\s\S]*?)```/);
+        const correctedCode = correctedMatch ? correctedMatch[1].trim() : "";
+        correctedEditor.setValue(correctedCode);
+
+        // 🧩 Build a formatted professional report
+        const explanation = buildProfessionalReport(data.response);
+        responseBox.innerHTML = explanation;
+        hljs.highlightAll();
+
+        // Highlight error line if mentioned
+        const lineMatch = data.response.match(/line (\d+)/i);
+        if (lineMatch) highlightErrorLine(parseInt(lineMatch[1]) - 1);
+
+      } catch (err) {
+        responseBox.textContent = "❌ Error connecting to server: " + err.message;
+      }
+    }
+
+    function buildProfessionalReport(raw) {
+      let content = raw
+        .replace(/###\s*Corrected Code:/i, "<h3>✅ Corrected Code</h3>")
+        .replace(/###\s*Explanation of Errors:/i, "<h3>🩺 Explanation of Errors</h3>")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/```python([\s\S]*?)```/g, "<pre><code class='language-python'>$1</code></pre>")
+        .replace(/\* (.*?)\n/g, "<li>$1</li>");
+      if (content.includes("<li>")) content = content.replace(/(<li>[\s\S]*<\/li>)/, "<ul>$1</ul>");
+      return content;
+    }
+
+    function highlightErrorLine(lineNumber) {
+      userEditor.addLineClass(lineNumber, 'background', 'error-highlight');
+    }
+
+    function clearErrorHighlights() {
+      for (let i = 0; i < userEditor.lineCount(); i++) {
+        userEditor.removeLineClass(i, 'background', 'error-highlight');
+      }
+    }
+  </script>
+</body>
+</html>

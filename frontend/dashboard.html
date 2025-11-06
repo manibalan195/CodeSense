@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Code Analyzer | Dashboard</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Customizing Tailwind theme for a professional look
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-bg': '#0F172A', // Deep Slate Blue
+                        'secondary-bg': '#1E293B', // Dark Card Background
+                        'accent-blue': '#3B82F6', // Vibrant Blue
+                        'accent-red': '#EF4444', // Red for Logout
+                        'light-text': '#F1F5F9', // Light Gray Text
+                        'subtle-text': '#94A3B8', // Gray for descriptions
+                        'accent-hover': '#2563EB', // A slightly darker blue for history card hover
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    // Custom animation configuration for staggered fade-in
+                    animation: {
+                        'fadeInUp': 'fadeInUp 0.6s ease-out both',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom background gradient for visual depth in dark mode (similar to login page) */
+        .radial-gradient-bg {
+            background-image: radial-gradient(at 15% 50%, rgba(59, 130, 246, 0.05), transparent), 
+                              radial-gradient(at 85% 50%, rgba(30, 41, 59, 0.4), transparent), 
+                              linear-gradient(to bottom right, #0F172A, #070e17);
+        }
+
+        /* Ensure smooth cursor feedback */
+        .cursor-pointer, button {
+            cursor: pointer;
+        }
+
+        /* Custom Keyframe Animation for Card Entry */
+        .card-entry-animation {
+            animation: fadeInUp 0.5s ease-out forwards;
+            opacity: 0; /* Start hidden */
+        }
+    </style>
+</head>
+<body class="min-h-screen radial-gradient-bg text-light-text font-sans flex flex-col items-center p-6 md:p-10">
+    <!-- Header -->
+    <header class="w-full max-w-7xl flex justify-between items-center py-4 border-b border-secondary-bg mb-10">
+        <h1 class="text-3xl font-bold flex items-center animate-fadeInUp" style="animation-delay: 0.1s;">
+            <span class="text-accent-blue mr-3">&#x2699;</span> AI Code Analyzer
+        </h1>
+        
+        <!-- User Info and Avatar -->
+        <div class="flex items-center space-x-3 animate-fadeInUp" style="animation-delay: 0.2s;">
+            <!-- User Avatar Circle - Dynamic background color set by JS -->
+            <div id="userAvatar" 
+                 class="w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold text-white shadow-xl flex-shrink-0 transition-all duration-300 transform hover:scale-110 ring-2 ring-light-text/20">
+                <span id="avatarInitials">U</span>
+            </div>
+            <!-- Welcome message (Hidden on small screens) -->
+            <span class="user-info text-sm bg-secondary-bg px-4 py-2 rounded-full font-medium shadow-md transition-colors duration-200 hidden sm:block" id="welcomeUser"></span>
+            
+            <button class="logout-btn bg-accent-red hover:bg-red-600 text-white px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 shadow-lg hover:shadow-red-500/50" onclick="logout()">
+                Sign Out
+            </button>
+        </div>
+    </header>
+
+    <!-- Grid Layout for Modules -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-7xl">
+
+        <!-- Module Card Template - Staggered Animation Retained and enhanced hover effect -->
+        <div class="card card-entry-animation transform transition-all duration-300 ease-in-out cursor-pointer hover:shadow-2xl hover:scale-[1.03] hover:ring-2 hover:ring-accent-blue"
+             style="animation-delay: 0.3s;"
+             onclick="openModule('upload.html')">
+            <h2 class="text-xl font-bold text-accent-blue mb-2 flex items-center justify-center">
+                <span class="mr-2 text-2xl">&#x1F4C1;</span> Code Upload / Input
+            </h2>
+            <p class="text-subtle-text text-sm">Upload or paste your code snippet for immediate processing and analysis.</p>
+        </div>
+
+        <div class="card card-entry-animation transform transition-all duration-300 ease-in-out cursor-pointer hover:shadow-2xl hover:scale-[1.03] hover:ring-2 hover:ring-accent-blue"
+             style="animation-delay: 0.4s;"
+             onclick="openModule('syntax_debugger.html')">
+            <h2 class="text-xl font-bold text-accent-blue mb-2 flex items-center justify-center">
+                <span class="mr-2 text-2xl">&#x1F41B;</span> Syntax Debugger
+            </h2>
+            <p class="text-subtle-text text-sm">Quickly find and highlight structural and syntax errors.</p>
+        </div>
+
+        <div class="card card-entry-animation transform transition-all duration-300 ease-in-out cursor-pointer hover:shadow-2xl hover:scale-[1.03] hover:ring-2 hover:ring-accent-blue"
+             style="animation-delay: 0.5s;"
+             onclick="openModule('logic_analyzer.html')">
+            <h2 class="text-xl font-bold text-accent-blue mb-2 flex items-center justify-center">
+                <span class="mr-2 text-2xl">&#x1F9E0;</span> Logic Analyzer
+            </h2>
+            <p class="text-subtle-text text-sm">Deep dive to detect complex logical issues and flow deviations.</p>
+        </div>
+
+        <div class="card card-entry-animation transform transition-all duration-300 ease-in-out cursor-pointer hover:shadow-2xl hover:scale-[1.03] hover:ring-2 hover:ring-accent-blue"
+             style="animation-delay: 0.6s;"
+             onclick="openModule('logic_explainer.html')">
+            <h2 class="text-xl font-bold text-accent-blue mb-2 flex items-center justify-center">
+                <span class="mr-2 text-2xl">&#x1F4AC;</span> Logic Explanation
+            </h2>
+            <p class="text-subtle-text text-sm">Get clear, simple English explanations of convoluted code logic.</p>
+        </div>
+
+        <div class="card card-entry-animation transform transition-all duration-300 ease-in-out cursor-pointer hover:shadow-2xl hover:scale-[1.03] hover:ring-2 hover:ring-accent-blue"
+             style="animation-delay: 0.7s;"
+             onclick="openModule('logic_to_code.html')">
+            <h2 class="text-xl font-bold text-accent-blue mb-2 flex items-center justify-center">
+                <span class="mr-2 text-2xl">&#x1F4DD;</span> Logic-to-Code Generator
+            </h2>
+            <p class="text-subtle-text text-sm">Convert natural language descriptions into executable code snippets.</p>
+        </div>
+
+        <div class="card card-entry-animation transform transition-all duration-300 ease-in-out cursor-pointer hover:shadow-2xl hover:scale-[1.03] hover:ring-2 hover:ring-accent-blue"
+             style="animation-delay: 0.8s;"
+             onclick="openModule('refactor.html')">
+            <h2 class="text-xl font-bold text-accent-blue mb-2 flex items-center justify-center">
+                <span class="mr-2 text-2xl">&#x1F9E9;</span> Code Refactoring Engine
+            </h2>
+            <p class="text-subtle-text text-sm">Automatically restructure and optimize code for better performance and readability.</p>
+        </div>
+
+        <div class="card card-entry-animation transform transition-all duration-300 ease-in-out cursor-pointer hover:shadow-2xl hover:scale-[1.03] hover:ring-2 hover:ring-accent-blue"
+             style="animation-delay: 0.9s;"
+             onclick="openModule('complexity.html')">
+            <h2 class="text-xl font-bold text-accent-blue mb-2 flex items-center justify-center">
+                <span class="mr-2 text-2xl">&#x1F4C8;</span> Code Complexity Analyzer
+            </h2>
+            <p class="text-subtle-text text-sm">Measure key code metrics like cyclomatic complexity and maintainability index.</p>
+        </div>
+
+        <div class="card card-entry-animation transform transition-all duration-300 ease-in-out cursor-pointer hover:shadow-2xl hover:scale-[1.03] hover:ring-2 hover:ring-accent-blue"
+             style="animation-delay: 1.0s;"
+             onclick="openModule('test_case.html')">
+            <h2 class="text-xl font-bold text-accent-blue mb-2 flex items-center justify-center">
+                <span class="mr-2 text-2xl">&#x1F4CA;</span> Test Case Generator
+            </h2>
+            <p class="text-subtle-text text-sm">Automatically generate robust test cases, focusing on edge cases.</p>
+        </div>
+
+        <!-- History Card - Now matching the standard style -->
+        <div class="card card-entry-animation transform transition-all duration-300 ease-in-out cursor-pointer hover:shadow-2xl hover:scale-[1.03] hover:ring-2 hover:ring-accent-blue"
+             style="animation-delay: 1.1s;"
+             onclick="openModule('history.html')">
+            <h2 class="text-xl font-bold text-accent-blue mb-2 flex items-center justify-center">
+                <span class="mr-2 text-2xl">&#x1F4DC;</span> History & Reports
+            </h2>
+            <p class="text-subtle-text text-sm">View, manage, and download all your past analysis reports.</p>
+        </div>
+        
+    </section>
+    
+    <!-- Footer -->
+    <footer class="mt-20 text-center text-subtle-text text-xs w-full max-w-7xl py-4 border-t border-secondary-bg">
+        &copy; 2024 AI Code Analyzer. All rights reserved. | Version 1.2
+    </footer>
+
+    <script>
+        // Helper function to generate a color based on the username hash
+        function stringToColor(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            let color = '#';
+            for (let i = 0; i < 3; i++) {
+                const value = (hash >> (i * 8)) & 0xFF;
+                // Simple adjustment to ensure the color is vibrant and distinct
+                const adjustedValue = Math.min(200, Math.max(80, value)); 
+                color += ('00' + adjustedValue.toString(16)).substr(-2);
+            }
+            return color; 
+        }
+
+        // Apply base card styles that remain constant
+        document.querySelectorAll('.card').forEach(card => {
+            // All cards now receive the standard styling from this loop
+            card.classList.add('bg-secondary-bg', 'text-light-text', 'p-6', 'rounded-xl', 'shadow-xl', 'border', 'border-gray-700');
+        });
+
+        // Show username and set up avatar
+        const username = localStorage.getItem("username");
+        const welcomeUser = document.getElementById("welcomeUser");
+        const userAvatar = document.getElementById("userAvatar");
+        const avatarInitials = document.getElementById("avatarInitials");
+
+        if (username) {
+            welcomeUser.textContent = "Hello, " + username + "!";
+            
+            // 1. Get Initials (first two chars)
+            const initials = username.substring(0, 2).toUpperCase();
+            avatarInitials.textContent = initials;
+            
+            // 2. Set Avatar Color
+            const color = stringToColor(username);
+            userAvatar.style.backgroundColor = color;
+            
+        } else {
+            // Redirect if not logged in
+            window.location.href = "login.html"; 
+        }
+
+        // Navigation to tools
+        function openModule(page) {
+            window.location.href = page;
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem("username");
+            window.location.href = "login.html";
+        }
+    </script>
+</body>
+</html>

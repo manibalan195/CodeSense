@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Upload & Input | AI Code Analyzer</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // Customizing Tailwind theme based on index.html for consistency
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-bg': '#0F172A', // Deep Slate Blue (for input fields)
+                        'secondary-bg': '#1E293B', // Dark Card Background (for main container)
+                        'accent-blue': '#3B82F6', // Vibrant Blue
+                        'accent-red': '#EF4444', // Red for errors
+                        'light-text': '#F1F5F9', // Light Gray Text
+                        'subtle-text': '#94A3B8', // Gray for descriptions
+                        'accent-hover': '#2563EB', // A slightly darker blue for hover
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fadeInUp': 'fadeInUp 0.6s ease-out both',
+                        'spin-slow': 'spin 2s linear infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        spin: {
+                            '0%': { transform: 'rotate(0deg)' },
+                            '100%': { transform: 'rotate(360deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom background gradient for visual depth in dark mode */
+        .radial-gradient-bg {
+            background-image: radial-gradient(at 15% 50%, rgba(59, 130, 246, 0.05), transparent), 
+                              radial-gradient(at 85% 50%, rgba(30, 41, 59, 0.4), transparent), 
+                              linear-gradient(to bottom right, #0F172A, #070e17);
+        }
+    </style>
+</head>
+<body class="min-h-screen radial-gradient-bg text-light-text font-sans flex flex-col items-center p-6">
+    
+    <!-- Header/Navigation Bar -->
+    <header class="w-full max-w-5xl flex justify-between items-center py-4 mb-8">
+        <h1 class="text-3xl font-bold flex items-center text-accent-blue animate-fadeInUp">
+            <!-- Icon replaced with Lucide: file-up -->
+            <i data-lucide="file-up" class="w-8 h-8 mr-3"></i> Code Upload & Input
+        </h1>
+        <button 
+            class="bg-subtle-text hover:bg-subtle-text/80 text-white px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-[1.05]" 
+            onclick="goBack()">
+            <!-- Icon removed for simplicity on back button -->
+            Dashboard
+        </button>
+    </header>
+
+    <!-- Main Content Container -->
+    <div id="mainContainer" 
+         class="w-full max-w-5xl bg-secondary-bg p-8 rounded-2xl shadow-2xl border border-gray-700 animate-fadeInUp" 
+         style="animation-delay: 0.1s;">
+        
+        <p class="text-subtle-text mb-6 text-center">Paste your code or select a file for analysis by the AI Engine.</p>
+
+        <!-- Code Input Textarea -->
+        <textarea 
+            id="codeInput" 
+            class="w-full h-64 p-4 mt-2 mb-4 bg-primary-bg border border-gray-600 rounded-xl text-light-text text-base focus:ring-accent-blue focus:border-accent-blue resize-none transition duration-300 shadow-inner" 
+            placeholder="// Paste your Python, JavaScript, or other code here..."
+            spellcheck="false"></textarea>
+
+        <!-- File Input Drop Zone Style -->
+        <div class="mb-6 w-full">
+            <label for="fileInput" class="block text-sm font-medium mb-2 text-subtle-text">... or upload a file</label>
+            <input type="file" id="fileInput" accept=".py,.js,.ts,.html,.css,.java" class="hidden">
+            <!-- Custom styled file input button -->
+            <div id="fileCustomButton" 
+                 class="w-full bg-primary-bg border border-dashed border-gray-600 p-4 rounded-xl flex justify-between items-center cursor-pointer hover:border-accent-blue transition duration-300 shadow-md">
+                <span id="fileName" class="text-subtle-text truncate">Click to select a code file (.py, .js, .ts, etc.)</span>
+                <!-- Icon replaced with Lucide: upload -->
+                <i data-lucide="upload" class="w-5 h-5 text-accent-blue ml-2 transform hover:scale-110 transition duration-150"></i>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 mt-6">
+            <button id="analyzeButton" 
+                    onclick="uploadCode()"
+                    class="flex-1 min-w-[150px] bg-accent-blue hover:bg-accent-hover text-white px-6 py-3 rounded-full text-lg font-semibold transition-all duration-300 shadow-xl shadow-accent-blue/30 transform hover:scale-[1.02] active:scale-[0.98] disabled:bg-gray-600 flex items-center justify-center">
+                <!-- Icon replaced with Lucide: search -->
+                <i data-lucide="search" class="w-5 h-5 mr-2"></i> Analyze Code
+            </button>
+        </div>
+
+        <!-- Response Box (Message/Output) -->
+        <div class="mt-8">
+            <h2 class="text-xl font-bold text-light-text mb-3">Analysis Result</h2>
+            <div id="response" 
+                 class="p-4 bg-primary-bg border border-gray-600 rounded-xl text-subtle-text min-h-[50px] shadow-inner whitespace-pre-wrap overflow-x-auto text-sm">
+                Awaiting code input and analysis request...
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="mt-10 text-center text-subtle-text text-xs w-full max-w-5xl py-4 border-t border-secondary-bg">
+        AI Code Analyzer | Secure Input Processing
+    </footer>
+
+    <script>
+        // Go back to the Dashboard (using index.html as per the primary file structure)
+        function goBack() {
+            window.location.href = "index.html"; 
+        }
+
+        const fileInput = document.getElementById('fileInput');
+        const fileCustomButton = document.getElementById('fileCustomButton');
+        const codeInput = document.getElementById('codeInput');
+        const fileNameSpan = document.getElementById('fileName');
+        const responseBox = document.getElementById('response');
+        const analyzeButton = document.getElementById('analyzeButton');
+        
+        // 1. Custom File Input Handler
+        fileCustomButton.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 2. Handle file reading when a file is selected
+        fileInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                fileNameSpan.textContent = file.name;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    codeInput.value = e.target.result;
+                    // Clear response box when new content is loaded
+                    responseBox.textContent = "Content loaded. Ready for analysis.";
+                    responseBox.classList.remove('text-accent-red');
+                    responseBox.classList.add('text-subtle-text');
+                };
+                reader.readAsText(file);
+            } else {
+                fileNameSpan.textContent = "Click to select a code file (.py, .js, .ts, etc.)";
+                codeInput.value = "";
+            }
+        });
+
+        // 3. Main Analysis Logic
+        async function uploadCode() {
+            const code = codeInput.value.trim();
+            const username = localStorage.getItem("username") || "guest";
+
+            if (!code) {
+                responseBox.textContent = "⚠️ Please paste code or upload a file before analyzing.";
+                responseBox.classList.add('text-accent-red');
+                responseBox.classList.remove('text-subtle-text');
+                return;
+            }
+
+            // Set loading state
+            analyzeButton.disabled = true;
+            analyzeButton.innerHTML = 'Analyzing... <svg class="animate-spin-slow h-5 w-5 ml-2 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+            responseBox.textContent = "Connecting to AI backend for deep analysis... ⏳";
+            responseBox.classList.remove('text-accent-red');
+            responseBox.classList.add('text-subtle-text');
+
+
+            // Placeholder for the actual backend call (using the existing structure)
+            const url = `http://localhost:8000/analyze_code?prompt=${encodeURIComponent(code)}&username=${username}`;
+
+            try {
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Accept": "application/json" },
+                });
+
+                if (!res.ok) throw new Error(`Server responded with status: ${res.status} (${res.statusText})`);
+
+                const data = await res.json();
+                
+                // Set success/final state
+                const responseText = data.response || "⚠️ Analysis completed but no content was returned.";
+                responseBox.textContent = responseText;
+                responseBox.classList.remove('text-accent-red');
+                responseBox.classList.add('text-light-text'); // Use light-text for final successful output
+                
+            } catch (error) {
+                // Set error state
+                responseBox.textContent = "❌ Error connecting to backend: " + error.message + ". Please ensure the backend server is running.";
+                responseBox.classList.add('text-accent-red');
+                responseBox.classList.remove('text-subtle-text');
+            } finally {
+                // Reset button state
+                analyzeButton.disabled = false;
+                analyzeButton.innerHTML = '<i data-lucide="search" class="w-5 h-5 mr-2"></i> Analyze Code';
+                // Important: re-initialize Lucide icons after changing innerHTML
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+            }
+        }
+
+        // Initialize Lucide icons on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Logic Analyzer 🧩</title>
+
+  <!-- ✅ CodeMirror for code editor -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/material-darker.min.css">
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #059669);
+      color: white;
+      padding: 18px 0;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+
+    main {
+      width: 92%;
+      max-width: 1150px;
+      background: #1e293b;
+      border-radius: 12px;
+      margin-top: 35px;
+      padding: 25px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .editor-container {
+      display: flex;
+      gap: 20px;
+      justify-content: space-between;
+    }
+
+    .editor-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .editor-label {
+      font-weight: bold;
+      color: #6ee7b7;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .CodeMirror {
+      height: 350px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background-color: #0f172a;
+      color: #f1f5f9;
+      font-size: 15px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 6px;
+      background-color: #10b981;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      align-self: center;
+    }
+
+    button:hover {
+      background-color: #059669;
+      transform: scale(1.03);
+    }
+
+    .response-box {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f8fafc;
+      color: #1e293b;
+      border-radius: 10px;
+      border-left: 5px solid #10b981;
+      line-height: 1.7;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .response-box h3 {
+      margin-top: 20px;
+      color: #047857;
+      border-bottom: 2px solid #6ee7b7;
+      padding-bottom: 5px;
+    }
+
+    .response-box ul {
+      margin-top: 10px;
+      padding-left: 25px;
+    }
+
+    .error-highlight {
+      background-color: rgba(250, 204, 21, 0.15);
+      border-left: 3px solid #facc15;
+    }
+
+    .nav-links {
+      margin-top: 25px;
+      text-align: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #34d399;
+      margin: 0 12px;
+      font-weight: bold;
+    }
+
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>🧩 AI Logic Analyzer</header>
+
+  <main>
+    <div class="editor-container">
+      <div class="editor-box">
+        <div class="editor-label">👨‍💻 Your Code</div>
+        <textarea id="userCode">x = 10
+if x = 10:
+    print("X is Ten")
+else:
+    print("X is Not Ten")</textarea>
+      </div>
+
+      <div class="editor-box">
+        <div class="editor-label">✅ Corrected / Optimized Code</div>
+        <textarea id="optimizedCode" readonly></textarea>
+      </div>
+    </div>
+
+    <button onclick="analyzeLogic()">🔍 Analyze Logic</button>
+
+    <div class="response-box" id="responseBox">💬 AI will explain logical issues here...</div>
+
+    <div class="nav-links">
+      <a href="syntax_debugger.html">⬅️ Back to Syntax Debugger</a> |
+      <a href="logic_explainer.html">➡️ Next: Logic Explanation</a>
+    </div>
+  </main>
+
+  <!-- ✅ CodeMirror -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+
+  <script>
+    const userEditor = CodeMirror.fromTextArea(document.getElementById('userCode'), {
+      mode: 'python',
+      theme: 'material-darker',
+      lineNumbers: true,
+      autoCloseBrackets: true,
+      matchBrackets: true,
+      indentUnit: 4,
+    });
+
+    const optimizedEditor = CodeMirror.fromTextArea(document.getElementById('optimizedCode'), {
+      mode: 'python',
+      theme: 'material-darker',
+      lineNumbers: true,
+      readOnly: true,
+    });
+
+    async function analyzeLogic() {
+      const code = userEditor.getValue().trim();
+      const responseBox = document.getElementById('responseBox');
+      optimizedEditor.setValue("");
+      clearHighlights();
+
+      if (!code) {
+        responseBox.innerHTML = "⚠️ Please enter your code first.";
+        return;
+      }
+
+      responseBox.innerHTML = "<i>⏳ Analyzing logic...</i>";
+
+      const url = `http://localhost:8000/analyze_code?prompt=${encodeURIComponent("Analyze this Python code for logical errors or inefficiencies. Suggest corrections and explain the reasoning:\n" + code)}&username=guest`;
+
+      try {
+        const res = await fetch(url, { method: "POST", headers: { "Accept": "application/json" } });
+        if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+        const data = await res.json();
+
+        const aiResponse = data.response || "";
+
+        // Extract optimized code
+        const codeMatch = aiResponse.match(/```(?:python)?\n([\s\S]*?)```/);
+        const optimizedCode = codeMatch ? codeMatch[1].trim() : "";
+        optimizedEditor.setValue(optimizedCode);
+
+        // Professional explanation
+        const explanation = aiResponse
+          .replace(/```[\s\S]*?```/g, "")
+          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          .replace(/###\s*(.*?)(\n|$)/g, "<h3>$1</h3>")
+          .replace(/\n/g, "<br>");
+        responseBox.innerHTML = explanation;
+
+        // Highlight lines with logical errors
+        const lineMatch = aiResponse.match(/line\s+(\d+)/i);
+        if (lineMatch) highlightLine(parseInt(lineMatch[1]) - 1);
+
+      } catch (err) {
+        responseBox.textContent = "❌ Error connecting to server: " + err.message;
+      }
+    }
+
+    function highlightLine(lineNumber) {
+      userEditor.addLineClass(lineNumber, 'background', 'error-highlight');
+    }
+
+    function clearHighlights() {
+      for (let i = 0; i < userEditor.lineCount(); i++) {
+        userEditor.removeLineClass(i, 'background', 'error-highlight');
+      }
+    }
+  </script>
+</body>
+</html>

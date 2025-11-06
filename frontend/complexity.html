@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Code Complexity Analyzer 🧩</title>
+
+  <!-- CodeMirror Styles -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/material-darker.min.css">
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      background: linear-gradient(90deg, #9333ea, #7e22ce);
+      color: white;
+      padding: 18px 0;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    main {
+      width: 92%;
+      max-width: 1150px;
+      background: #1e293b;
+      border-radius: 12px;
+      margin-top: 35px;
+      padding: 25px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .editor-label {
+      font-weight: bold;
+      color: #a78bfa;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .CodeMirror {
+      height: 350px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background-color: #0f172a;
+      color: #f1f5f9;
+      font-size: 15px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 6px;
+      background-color: #9333ea;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      align-self: center;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    button:hover {
+      background-color: #7e22ce;
+      transform: scale(1.03);
+    }
+
+    .results-section {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 25px;
+    }
+
+    .result-box {
+      flex: 1;
+      text-align: center;
+      padding: 15px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .time { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid #3b82f6; }
+    .space { background: rgba(250,204,21,0.15); color: #facc15; border: 1px solid #facc15; }
+    .level-simple { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid #22c55e; }
+    .level-moderate { background: rgba(250,204,21,0.15); color: #facc15; border: 1px solid #facc15; }
+    .level-complex { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid #ef4444; }
+
+    .analysis-results {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 25px;
+      white-space: pre-wrap;
+      color: #e0e7ff;
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    .nav-links {
+      margin-top: 25px;
+      text-align: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #a78bfa;
+      margin: 0 12px;
+      font-weight: bold;
+    }
+
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>🧩 Code Complexity Analyzer</header>
+
+  <main>
+    <div class="editor-label">🧑‍💻 Python Code</div>
+    <textarea id="codeInput"></textarea>
+
+    <button onclick="analyzeComplexity()">📊 Analyze Complexity</button>
+
+    <!-- Highlighted Complexity Results -->
+    <div class="results-section">
+      <div id="timeComplexity" class="result-box time">⏱️ Time Complexity: Not analyzed</div>
+      <div id="spaceComplexity" class="result-box space">💾 Space Complexity: Not analyzed</div>
+      <div id="levelComplexity" class="result-box level-simple">⚙️ Complexity Level: Not analyzed</div>
+    </div>
+
+    <div id="analysisResults" class="analysis-results">Detailed analysis will appear here...</div>
+
+    <div class="nav-links">
+      <a href="refactoring.html">⬅️ Back to Refactoring</a> |
+      <a href="history.html">➡️ Next: History & Reports</a>
+    </div>
+  </main>
+
+  <!-- CodeMirror -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+
+  <script>
+    const editor = CodeMirror.fromTextArea(document.getElementById('codeInput'), {
+      mode: 'python',
+      theme: 'material-darker',
+      lineNumbers: true
+    });
+
+    // Example code
+    editor.setValue(`# Example: Calculate factorial of a number
+def factorial(n):
+    if n == 0 or n == 1:
+        return 1
+    else:
+        return n * factorial(n - 1)
+print(factorial(5))`);
+
+    // Local fallback complexity estimator
+    function estimateComplexity(code) {
+      const loops = (code.match(/\b(for|while)\b/g) || []).length;
+      const conditionals = (code.match(/\b(if|elif|else)\b/g) || []).length;
+      const functions = (code.match(/\bdef\b/g) || []).length;
+      const score = loops + conditionals + functions;
+      if (score <= 2) return { level: "Simple", className: "level-simple" };
+      if (score <= 5) return { level: "Moderate", className: "level-moderate" };
+      return { level: "Complex", className: "level-complex" };
+    }
+
+    async function analyzeComplexity() {
+      const code = editor.getValue().trim();
+      const resultBox = document.getElementById('analysisResults');
+      const timeBox = document.getElementById('timeComplexity');
+      const spaceBox = document.getElementById('spaceComplexity');
+      const levelBox = document.getElementById('levelComplexity');
+
+      if (!code) {
+        resultBox.textContent = "⚠️ Please enter some Python code.";
+        return;
+      }
+
+      resultBox.textContent = "⏳ Analyzing code complexity... Please wait.";
+      timeBox.textContent = "⏱️ Time Complexity: Analyzing...";
+      spaceBox.textContent = "💾 Space Complexity: Analyzing...";
+      levelBox.textContent = "⚙️ Complexity Level: Evaluating...";
+
+      const url = `http://localhost:8000/analyze_code?prompt=${encodeURIComponent(
+        "Analyze the time complexity, space complexity, and cyclomatic complexity level of this Python code:\n" + code
+      )}&username=guest`;
+
+      try {
+        const res = await fetch(url, { method: "POST", headers: { "Accept": "application/json" } });
+        if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+        const data = await res.json();
+
+        const response = data.response || "";
+        const clean = response.replace(/[*_`#>]/g, "").trim();
+
+        // Extract Time and Space Complexity (if mentioned)
+        const timeMatch = clean.match(/Time\s*Complexity\s*[:\-]\s*(.*)/i);
+        const spaceMatch = clean.match(/Space\s*Complexity\s*[:\-]\s*(.*)/i);
+
+        const timeText = timeMatch ? timeMatch[1].trim() : "Not detected";
+        const spaceText = spaceMatch ? spaceMatch[1].trim() : "Not detected";
+
+        const local = estimateComplexity(code);
+        levelBox.textContent = `⚙️ Complexity Level: ${local.level}`;
+        levelBox.className = `result-box ${local.className}`;
+        timeBox.textContent = `⏱️ Time Complexity: ${timeText}`;
+        spaceBox.textContent = `💾 Space Complexity: ${spaceText}`;
+        resultBox.textContent = clean;
+
+      } catch (error) {
+        resultBox.textContent = "❌ Error connecting to backend: " + error.message;
+      }
+    }
+  </script>
+</body>
+</html>

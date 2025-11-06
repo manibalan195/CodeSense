@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Logic Explainer 🧠</title>
+
+  <!-- ✅ CodeMirror for rich code editing -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/material-darker.min.css">
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      background: linear-gradient(90deg, #3b82f6, #2563eb);
+      color: white;
+      padding: 18px 0;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+
+    main {
+      width: 92%;
+      max-width: 1150px;
+      background: #1e293b;
+      border-radius: 12px;
+      margin-top: 35px;
+      padding: 25px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .editor-container {
+      display: flex;
+      gap: 20px;
+      justify-content: space-between;
+    }
+
+    .editor-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .editor-label {
+      font-weight: bold;
+      color: #60a5fa;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .CodeMirror {
+      height: 350px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background-color: #0f172a;
+      color: #f1f5f9;
+      font-size: 15px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 6px;
+      background-color: #3b82f6;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      align-self: center;
+    }
+
+    button:hover {
+      background-color: #2563eb;
+      transform: scale(1.03);
+    }
+
+    .response-box {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f8fafc;
+      color: #1e293b;
+      border-radius: 10px;
+      border-left: 5px solid #3b82f6;
+      line-height: 1.7;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .response-box h3 {
+      margin-top: 20px;
+      color: #1d4ed8;
+      border-bottom: 2px solid #93c5fd;
+      padding-bottom: 5px;
+    }
+
+    .response-box ul {
+      margin-top: 10px;
+      padding-left: 25px;
+    }
+
+    .nav-links {
+      margin-top: 25px;
+      text-align: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #60a5fa;
+      margin: 0 12px;
+      font-weight: bold;
+    }
+
+    .nav-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>🧠 AI Logic Explainer</header>
+
+  <main>
+    <div class="editor-container">
+      <div class="editor-box">
+        <div class="editor-label">👨‍💻 Enter Python Code</div>
+        <textarea id="userCode">x = 5
+if x > 3:
+    print("X is greater than 3")
+else:
+    print("X is 3 or less")</textarea>
+      </div>
+
+      <div class="editor-box">
+        <div class="editor-label">📘 Step-by-Step Explanation</div>
+        <div class="response-box" id="responseBox">AI will explain your code in plain English...</div>
+      </div>
+    </div>
+
+    <button onclick="explainLogic()">🧩 Explain Logic</button>
+
+    <div class="nav-links">
+      <a href="logic_analyzer.html">⬅️ Back to Logic Analyzer</a> |
+      <a href="logic_to_code.html">➡️ Next: Logic-to-Code Generator</a>
+    </div>
+  </main>
+
+  <!-- ✅ CodeMirror -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+
+  <script>
+    const userEditor = CodeMirror.fromTextArea(document.getElementById('userCode'), {
+      mode: 'python',
+      theme: 'material-darker',
+      lineNumbers: true,
+      autoCloseBrackets: true,
+      matchBrackets: true,
+      indentUnit: 4,
+    });
+
+    async function explainLogic() {
+      const code = userEditor.getValue().trim();
+      const responseBox = document.getElementById('responseBox');
+
+      if (!code) {
+        responseBox.innerHTML = "⚠️ Please enter your Python code first.";
+        return;
+      }
+
+      responseBox.innerHTML = "<i>🧠 Thinking... analyzing logic and flow...</i>";
+
+      const url = `http://localhost:8000/analyze_code?prompt=${encodeURIComponent("Explain what this Python code does in simple step-by-step English:\n" + code)}&username=guest`;
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Accept": "application/json" },
+        });
+
+        if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+        const data = await res.json();
+
+        let aiResponse = data.response || "";
+
+        // 🪄 Beautify and format the explanation
+        aiResponse = aiResponse
+          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          .replace(/###\s*(.*?)(\n|$)/g, "<h3>$1</h3>")
+          .replace(/\n-\s+/g, "<br>• ")
+          .replace(/\n/g, "<br>");
+
+        responseBox.innerHTML = aiResponse;
+
+      } catch (err) {
+        responseBox.textContent = "❌ Error connecting to server: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
